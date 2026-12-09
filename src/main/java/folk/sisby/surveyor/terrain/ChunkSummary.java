@@ -118,13 +118,15 @@ public class ChunkSummary {
 	}
 
 	public ChunkSummary(PacketByteBuf buf) {
-		layers.putAll(buf.readMap(PacketByteBuf::readVarInt, (b) -> {
-			if (b.readByte() == 0) {
-				return null;
+		int size = buf.readVarInt();
+		for (int i = 0; i < size; i++) {
+			int layerY = buf.readVarInt();
+			if (buf.readByte() == 0) {
+				layers.put(layerY, null);
 			} else {
-				return LayerSummary.fromBuf(buf);
+				layers.put(layerY, LayerSummary.fromBuf(buf));
 			}
-		}));
+		}
 		this.airCount = -1;
 	}
 
@@ -141,11 +143,13 @@ public class ChunkSummary {
 	}
 
 	public void writeBuf(PacketByteBuf buf) {
-		buf.writeMap(layers, PacketByteBuf::writeVarInt, (b, summary) -> {
+		buf.writeVarInt(layers.size());
+		layers.forEach((layerY, summary) -> {
+			buf.writeVarInt(layerY);
 			if (summary == null) {
-				b.writeByte(0);
+				buf.writeByte(0);
 			} else {
-				b.writeByte(1);
+				buf.writeByte(1);
 				summary.writeBuf(buf);
 			}
 		});
