@@ -47,7 +47,7 @@ public class RegionStructureSummary {
 		List<StructurePieceSummary> pieces = new ArrayList<>();
 		for (StructurePiece piece : start.getChildren()) {
 			if (piece.getType().equals(StructurePieceType.JIGSAW)) {
-				pieces.addAll(JigsawPieceSummary.tryFromPiece(piece));
+				pieces.addAll(JigsawPieceSummary.tryFromPiece(context, piece));
 			} else {
 				pieces.add(StructurePieceSummary.fromPiece(context, piece, start.getChildren().size() <= 10));
 			}
@@ -78,6 +78,7 @@ public class RegionStructureSummary {
 				for (NbtElement pieceElement : startCompound.getList(KEY_PIECES, NbtElement.COMPOUND_TYPE)) {
 					pieces.add(readStructurePieceNbt((NbtCompound) pieceElement));
 				}
+				if (pieces.isEmpty()) continue; // Saved before modded jigsaw elements were supported - will be summarised again on chunk load.
 				starts.put(key, new ChunkPos(x, z), new StructureStartSummary(pieces));
 			}
 		}
